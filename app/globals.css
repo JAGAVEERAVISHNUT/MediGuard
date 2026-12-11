@@ -756,27 +756,41 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; }
   .breadcrumb { min-width: 0; }
   .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .global-search { display: none; }
-  .main-content { padding: 16px 14px 110px; }
-  .screen-stack { gap: 16px; }
-  .demo-notice { align-items: flex-start; padding: 12px; line-height: 1.45; }
+  .main-content { padding: 12px 12px 96px; }
+  .screen-stack { gap: 12px; }
+  .demo-notice { align-items: flex-start; padding: 9px 10px; line-height: 1.4; }
   .demo-notice svg { margin-top: 2px; }
-  .welcome-card { flex-direction: column; gap: 20px; padding: 22px; }
+  .welcome-card { flex-direction: column; gap: 12px; padding: 16px; }
   .welcome-copy { min-width: 0; }
-  .welcome-copy h1 { font-size: 30px; line-height: 1.12; }
-  .welcome-copy p { line-height: 1.55; }
-  .welcome-actions { align-items: flex-start; gap: 8px; }
-  .welcome-actions .button { min-height: 40px; }
-  .welcome-progress { width: 100%; min-width: 0; flex-direction: row; justify-content: flex-start; gap: 12px; margin: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--primary-foreground) 25%, transparent); }
-  .progress-orbit { width: 88px; height: 88px; flex: 0 0 auto; }
-  .progress-center { width: 74px; height: 74px; }
+  .welcome-copy h1 { margin: 5px 0; font-size: 25px; line-height: 1.15; }
+  .welcome-copy p { line-height: 1.4; }
+  .welcome-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .welcome-actions .button { min-height: 44px; padding: 4px 6px; text-align: center; }
+  .welcome-progress { width: 100%; min-width: 0; flex-direction: row; justify-content: flex-start; gap: 10px; margin: 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--primary-foreground) 25%, transparent); }
+  .progress-orbit { width: 80px; height: 80px; flex: 0 0 auto; }
+  .progress-center { width: 68px; height: 68px; }
+  .progress-center > span:first-child { font-size: 15px; }
+  .progress-center small, .progress-label { font-size: 14px; }
+  .progress-label { margin-top: 0; line-height: 1; }
   .welcome-progress > p { max-width: none; }
-  .stat-grid { gap: 10px; }
-  .stat-card { min-height: 132px; flex-direction: column; align-items: flex-start; gap: 9px; padding: 13px; }
-  .stat-icon { width: 32px; height: 32px; }
+  .stat-grid { gap: 8px; }
+  .stat-card { min-height: 110px; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px; }
+  .stat-icon { width: 27px; height: 27px; }
   .stat-copy { width: 100%; }
-  .stat-label, .stat-detail { overflow: visible; white-space: normal; line-height: 1.35; }
-  .stat-copy strong { font-size: 19px; }
-  .panel { padding: 16px; }
+  .stat-label, .stat-detail { overflow: visible; white-space: normal; line-height: 1.3; }
+  .stat-copy strong { font-size: 17px; }
+  .panel { padding: 13px; }
+  .profile-panel { padding: 0; }
+  .profile-card-head { flex-wrap: wrap; gap: 9px; padding: 13px; }
+  .profile-card-head > div { min-width: 0; flex: 1 1 calc(100% - 55px); }
+  .profile-card-head > .status-pill { margin-left: 0; }
+  .profile-form { gap: 12px; padding: 13px; }
+  .page-heading-row h1 { font-size: 25px; }
+  .tracker-hero-icon, .profile-avatar-large { width: 36px; height: 36px; border-radius: 10px; }
+  .tracker-hero { gap: 9px; padding: 13px; }
+  .tracker-hero > div:nth-child(2) { min-width: calc(100% - 45px); }
+  .tracker-hero .button { margin-left: 45px; }
+  .empty-state { min-height: 140px; padding: 18px; }
   .section-title-row { flex-wrap: wrap; gap: 8px; }
   .text-action { text-align: left; }
   .dose-row { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 0; }

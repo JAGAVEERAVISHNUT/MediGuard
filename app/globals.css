@@ -587,6 +587,24 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .field-error input, .field-error select { border-color: var(--primary); }
 .field-error-text { color: var(--primary); font-size: 14px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.modal-frame:has(.video-demo-content) { margin: auto; }
+.video-demo-content { display: flex; flex-direction: column; gap: 16px; padding: 18px 22px 22px; }
+.video-demo-notice, .video-demo-intro { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 10px; background: var(--secondary); color: var(--secondary-foreground); }
+.video-demo-notice > svg, .video-demo-intro svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.video-demo-notice strong, .video-demo-intro strong { font-size: 14px; }
+.video-demo-notice p, .video-demo-intro p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.video-demo-consent { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; }
+.video-demo-consent input { margin-top: 4px; accent-color: var(--primary); }
+.video-demo-view { position: relative; overflow: hidden; border-radius: 12px; background: var(--foreground); }
+.video-demo-view video, .video-demo-playback { display: block; width: 100%; max-height: 300px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 12px; background: var(--foreground); }
+.video-demo-indicator { position: absolute; top: 12px; left: 12px; padding: 5px 10px; border-radius: 20px; background: var(--card); color: var(--foreground); font-size: 14px; font-weight: 700; }
+.video-demo-progress { display: flex; align-items: center; gap: 12px; color: var(--muted-foreground); font-size: 14px; }
+.video-demo-progress progress { flex: 1; accent-color: var(--primary); }
+.video-demo-details { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted-foreground); }
+.video-demo-details strong { color: var(--foreground); }
+.video-demo-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.video-demo-error { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--foreground); font-size: 14px; }
+.video-demo-error svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .scan-flow { display: flex; flex-direction: column; gap: 13px; padding: 17px 22px 21px; }
 .scan-caveat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--secondary); }
 .scan-caveat > svg { width: 19px; height: 19px; color: var(--primary); }

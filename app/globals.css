@@ -287,8 +287,11 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .patient-safety-note, .schedule-privacy, .synthetic-footnote { display: flex; align-items: flex-start; gap: 9px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--secondary) 42%, var(--card)); color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
 .patient-safety-note svg, .schedule-privacy svg, .synthetic-footnote svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--primary); }
 .patient-safety-note span { flex: 1; }
-.app-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 5px; color: var(--muted-foreground); font-size: 14px; }
-.app-footer > span:nth-child(2), .app-footer > button { display: flex; align-items: center; gap: 5px; }
+  .app-footer { display: flex; flex-direction: column; gap: 16px; padding: 22px 0 5px; color: var(--muted-foreground); font-size: 14px; }
+  .app-footer-disclaimer { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 1px solid var(--border); line-height: 1.5; }
+  .app-footer-disclaimer p { margin: 0; }
+  .app-footer-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .app-footer-meta > span:nth-child(2), .app-footer-meta > button { display: flex; align-items: center; gap: 5px; }
 .app-footer svg { width: 13px; height: 13px; }
 .app-footer button { border: 0; background: transparent; color: var(--primary); cursor: pointer; font-size: 14px; font-weight: 650; }
 .assistant-fab { position: fixed; right: 27px; bottom: 22px; z-index: 18; display: flex; height: 46px; align-items: center; gap: 9px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 9px 24px color-mix(in srgb, var(--primary) 28%, transparent); cursor: pointer; font-size: 14px; font-weight: 700; }
@@ -726,7 +729,7 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; }
   .mobile-bottom-nav button { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 3px; padding: 3px 0; border: 0; background: transparent; color: var(--muted-foreground); cursor: pointer; font-size: 14px; }
   .mobile-bottom-nav button svg { width: 17px; height: 17px; }
   .mobile-bottom-nav button.active { color: var(--primary); font-weight: 700; }
-  .app-footer { display: none; }
+  .app-footer-meta { align-items: flex-start; flex-direction: column; }
   .caregiver-card-top { flex-wrap: wrap; }
   .caregiver-card-top > div { min-width: 170px; }
   .form-grid { gap: 10px; }

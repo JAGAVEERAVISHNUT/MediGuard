@@ -94,10 +94,24 @@ interface ExtractedFields {
   doctor: string
 }
 
+const prescriptionExamples: { label: string; explanation: string; fields: ExtractedFields }[] = [
+  {
+    label: "Metformin example",
+    explanation: "Metformin is commonly used to help manage blood sugar in type 2 diabetes. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Metformin", ingredient: "Metformin", strength: "500 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 AM", food: "With a meal", duration: "Example only", doctor: "Demo clinician" },
+  },
+  {
+    label: "Losartan example",
+    explanation: "Losartan is commonly used to treat high blood pressure. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Losartan", ingredient: "Losartan", strength: "50 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 AM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
+  },
+]
+
 export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => void; onAdd: (fields: ExtractedFields, fileName: string) => void }) {
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState("")
   const [extracted, setExtracted] = useState<ExtractedFields | null>(null)
+  const [exampleIndex, setExampleIndex] = useState(0)
   const [reviewed, setReviewed] = useState(false)
   const [error, setError] = useState("")
   const fieldsComplete = Boolean(extracted && extracted.name.trim() && extracted.ingredient.trim() && extracted.strength.trim() && extracted.dosage.trim() && extracted.frequency.trim() && extracted.time.trim())
@@ -116,6 +130,7 @@ export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: (
     if (!open) {
       setFile(null)
       setExtracted(null)
+      setExampleIndex(0)
       setReviewed(false)
       setError("")
     }
@@ -143,17 +158,8 @@ export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: (
       setError("Choose a local file to start the demo review.")
       return
     }
-    setExtracted({
-      name: "Sample medicine",
-      ingredient: "Example compound",
-      strength: "10 mg",
-      dosage: "1 tablet",
-      frequency: "Once daily",
-      time: "8:00 AM",
-      food: "Not specified",
-      duration: "Example only",
-      doctor: "Sample clinician",
-    })
+    setExtracted({ ...prescriptionExamples[exampleIndex].fields })
+    setReviewed(false)
   }
 
   const updateField = (key: keyof ExtractedFields, value: string) => {
@@ -181,6 +187,7 @@ export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: (
           <span className="button button-secondary">Browse files</span>
         </label>
         {error ? <p className="field-error-text" role="alert">{error}</p> : null}
+        <label className="field"><span>Choose a fictional prescription example</span><select value={exampleIndex} onChange={(event) => { setExampleIndex(Number(event.target.value)); setExtracted(null); setReviewed(false) }}>{prescriptionExamples.map((example, index) => <option value={index} key={example.label}>{example.label}</option>)}</select></label>
         <button className="button button-primary scan-run-button" type="button" disabled={!file} onClick={runDemo}><ScanLine aria-hidden="true" />Show fictional extraction</button>
         <div className="scan-review-grid">
           <section className="scan-source-panel" aria-label="Selected prescription preview">
@@ -191,7 +198,8 @@ export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: (
           {extracted ? (
             <section className="extraction-panel" aria-label="Fictional extracted fields">
               <div className="extraction-header"><div><span className="eyebrow">SYNTHETIC SAMPLE · NOT OCR</span><h3>Review every field</h3></div><span className="extraction-confidence">No confidence score</span></div>
-              <p>These are placeholders, not information from your document. Edit them only to explore the demo.</p>
+              <p>{prescriptionExamples[exampleIndex].explanation}</p>
+              <p>These fields are sample data, not information from your document. Strength describes the amount in each unit; dose and frequency show an example schedule. Edit them only to explore the demo.</p>
               <div className="form-grid">
                 {reviewField("name", "Medicine name")}
                 {reviewField("ingredient", "Active ingredient")}
@@ -208,7 +216,6 @@ export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: (
             </section>
           ) : <div className="scan-review-empty"><Info aria-hidden="true" /><span>After you choose a local file, show the demo extraction to compare the fictional values with the preview.</span></div>}
         </div>
-        <p className="scan-privacy-note"><Info aria-hidden="true" /><span>Never rely on automated extraction without checking the original prescription with your pharmacist or prescriber. This prototype does not provide medical advice.</span></p>
       </div>
     </ModalFrame>
   )

@@ -56,7 +56,7 @@
 
 * { box-sizing: border-box; }
 html { min-height: 100%; background: var(--background); scroll-behavior: smooth; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-geist-sans), Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+body { min-width: 0; min-height: 100vh; margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-geist-sans), Arial, sans-serif; font-size: 14px; line-height: 1.5; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent); outline-offset: 2px; }
@@ -748,6 +748,62 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; }
   .page-heading-row > .button svg { width: 13px; }
   .tracker-hero h2 { font-size: 15px; }
   .tracker-hero p { font-size: 14px; }
+}
+@media (max-width: 420px) {
+  .app-main, .main-content, .screen-stack { min-width: 0; }
+  .topbar { height: 60px; padding: 0 14px; }
+  .topbar-left { min-width: 0; flex: 1; }
+  .breadcrumb { min-width: 0; }
+  .breadcrumb strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .global-search { display: none; }
+  .main-content { padding: 16px 14px 110px; }
+  .screen-stack { gap: 16px; }
+  .demo-notice { align-items: flex-start; padding: 12px; line-height: 1.45; }
+  .demo-notice svg { margin-top: 2px; }
+  .welcome-card { flex-direction: column; gap: 20px; padding: 22px; }
+  .welcome-copy { min-width: 0; }
+  .welcome-copy h1 { font-size: 30px; line-height: 1.12; }
+  .welcome-copy p { line-height: 1.55; }
+  .welcome-actions { align-items: flex-start; gap: 8px; }
+  .welcome-actions .button { min-height: 40px; }
+  .welcome-progress { width: 100%; min-width: 0; flex-direction: row; justify-content: flex-start; gap: 12px; margin: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--primary-foreground) 25%, transparent); }
+  .progress-orbit { width: 88px; height: 88px; flex: 0 0 auto; }
+  .progress-center { width: 74px; height: 74px; }
+  .welcome-progress > p { max-width: none; }
+  .stat-grid { gap: 10px; }
+  .stat-card { min-height: 132px; flex-direction: column; align-items: flex-start; gap: 9px; padding: 13px; }
+  .stat-icon { width: 32px; height: 32px; }
+  .stat-copy { width: 100%; }
+  .stat-label, .stat-detail { overflow: visible; white-space: normal; line-height: 1.35; }
+  .stat-copy strong { font-size: 19px; }
+  .panel { padding: 16px; }
+  .section-title-row { flex-wrap: wrap; gap: 8px; }
+  .text-action { text-align: left; }
+  .dose-row { grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 0; }
+  .dose-time { grid-column: 1 / -1; }
+  .dose-avatar { display: none; }
+  .dose-info strong, .dose-info span, .dose-info small { overflow: visible; white-space: normal; }
+  .dose-actions { grid-column: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .page-heading-row { flex-direction: column; gap: 12px; }
+  .page-heading-row > .button, .page-heading-row > .status-pill { margin-top: 0; }
+  .page-heading-row > .button { min-height: 40px; padding: 0 12px; }
+  .tab-bar { max-width: 100%; }
+  .medicine-grid { grid-template-columns: minmax(0, 1fr); }
+  .medicine-card { min-width: 0; }
+  .medicine-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .reminder-card > div:nth-child(2) { min-width: 0; }
+  .reminder-sound-actions { flex-wrap: wrap; }
+  .sound-select { min-width: 0; }
+  .sound-select select { max-width: 100%; }
+  .medicine-facts strong { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+  .medicine-actions { align-self: flex-start; flex-wrap: wrap; gap: 4px; }
+  .medicine-actions .button { min-height: 36px; padding: 0 8px; }
+  .compare-summary-grid, .report-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .timeline-item { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+  .timeline-card-head { flex-wrap: wrap; }
+  .mobile-bottom-nav { padding: 6px 4px max(6px, env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav button { min-height: 48px; justify-content: center; gap: 2px; }
+  .assistant-fab { bottom: calc(74px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

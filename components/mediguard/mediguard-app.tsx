@@ -173,7 +173,7 @@ export function MediGuardApp() {
           <footer className="app-footer"><span>© 2026 MediGuard AI · Prototype</span><span><ShieldCheck aria-hidden="true" />Private demo · Synthetic data</span><button type="button" onClick={() => setModal("assistant")}><MessageCircle aria-hidden="true" />Help</button></footer>
         </main>
       </div>
-      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{navItems.slice(0, 4).map(({ key, label, icon: Icon }) => <button type="button" key={key} className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => go(key)}><Icon aria-hidden="true" /><span>{label === "My medicines" ? "Medicines" : label === "Schedule & reminders" ? "Schedule" : label}</span></button>)}</nav>
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{navItems.slice(0, 4).map(({ key, label, icon: Icon }) => <button type="button" key={key} className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => go(key)}><Icon aria-hidden="true" /><span>{label === "My medicines" ? "Medicines" : label === "Schedule & reminders" ? "Schedule" : label === "Safety center" ? "Safety" : label}</span></button>)}</nav>
       <button className="assistant-fab" type="button" onClick={() => setModal("assistant")} aria-label="Ask the MediGuard demo assistant"><MessageCircle aria-hidden="true" /><span>Ask MediGuard</span></button>
       {toast ? <div className="toast-message" role="status" aria-live="polite"><Check aria-hidden="true" />{toast}</div> : null}
       <MedicineDialog open={modal === "medicine"} medicine={editingMedicine} onClose={() => { setModal(null); setEditingMedicine(null) }} onSave={saveMedicine} />

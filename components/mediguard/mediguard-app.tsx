@@ -14,6 +14,7 @@ import { CareCircleScreen, SafetyScreen, ScheduleScreen } from "./care-screens"
 import { ProfileScreen, RefillsScreen, ReportsScreen, SettingsScreen, SideEffectsScreen } from "./support-screens"
 import { AssistantDialog, MedicineDialog, NotificationsDialog, ScanDialog, SymptomDialog } from "./dialogs"
 import { DemoNotice } from "./common"
+import { VideoPreview } from "./video-preview"
 
 type ModalKey = "medicine" | "scan" | "identify" | "assistant" | "notifications" | "symptom" | null
 const navItems: { key: PageKey; label: string; icon: typeof Home }[] = [
@@ -70,6 +71,7 @@ export function MediGuardApp() {
   const [openVerification, setOpenVerification] = useState(false)
   const [modal, setModal] = useState<ModalKey>(null)
   const [editingMedicine, setEditingMedicine] = useState<Medicine | null>(null)
+  const [pendingDoseId, setPendingDoseId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -106,7 +108,21 @@ export function MediGuardApp() {
     updateData((current) => ({ ...current, medicines: current.medicines.map((item) => item.id === medicine.id ? { ...item, status: "Completed" } : item), lastSafetyReview: undefined, audit: addAudit(current, `${medicine.name} moved to demo history`) }))
     notify(`${medicine.name} moved to history. Your list has been preserved.`)
   }
-  const setDose = (id: string, status: DoseStatus) => updateData((current) => ({ ...current, doses: current.doses.map((dose) => dose.id === id ? { ...dose, status, confirmedAt: status === "Taken" ? localTime() : undefined } : dose), audit: status === "Taken" ? addAudit(current, "Dose confirmation recorded in demo") : current.audit }))
+  const setDose = (id: string, status: DoseStatus) => {
+    if (status === "Taken") {
+      setPendingDoseId(id)
+      return
+    }
+    updateData((current) => ({ ...current, doses: current.doses.map((dose) => dose.id === id ? { ...dose, status, confirmedAt: undefined } : dose) }))
+  }
+  const pendingDose = data.doses.find((dose) => dose.id === pendingDoseId)
+  const pendingMedicine = data.medicines.find((medicine) => medicine.id === pendingDose?.medicineId)
+  const confirmDose = () => {
+    if (!pendingDose || !pendingMedicine || pendingDose.status === "Taken") return
+    updateData((current) => ({ ...current, doses: current.doses.map((dose) => dose.id === pendingDose.id ? { ...dose, status: "Taken", confirmedAt: localTime() } : dose), audit: addAudit(current, "Dose confirmation recorded in demo") }))
+    setPendingDoseId(null)
+    notify("Dose marked as taken in this demo. The video was discarded.")
+  }
   const updateProfile = (profile: AppData["profile"]) => updateData((current) => ({ ...current, profile, lastSafetyReview: undefined, audit: addAudit(current, "Demo profile updated") }))
   const updateCaregiver = (caregiver: AppData["caregiver"]) => updateData((current) => ({ ...current, caregiver }))
   const updateLargeText = (largeText: boolean) => updateData((current) => ({ ...current, largeText }))
@@ -186,6 +202,7 @@ export function MediGuardApp() {
       <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{navItems.slice(0, 4).map(({ key, label, icon: Icon }) => <button type="button" key={key} className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined} onClick={() => go(key)}><Icon aria-hidden="true" /><span>{label === "My medicines" ? "Medicines" : label === "Schedule & reminders" ? "Schedule" : label === "Safety center" ? "Safety" : label}</span></button>)}</nav>
       <button className="assistant-fab" type="button" onClick={() => setModal("assistant")} aria-label="Ask the MediGuard demo assistant"><MessageCircle aria-hidden="true" /><span>Ask MediGuard</span></button>
       {toast ? <div className="toast-message" role="status" aria-live="polite"><Check aria-hidden="true" />{toast}</div> : null}
+      {pendingDose && pendingMedicine && <VideoPreview medicine={pendingMedicine.name} time={pendingDose.time} onClose={() => setPendingDoseId(null)} onConfirm={confirmDose} />}
       <MedicineDialog open={modal === "medicine"} medicine={editingMedicine} onClose={() => { setModal(null); setEditingMedicine(null) }} onSave={saveMedicine} />
       <ScanDialog open={modal === "scan"} onClose={() => setModal(null)} onAdd={addScannedSample} />
       <MedicineIdentification open={modal === "identify"} onClose={() => setModal(null)} />

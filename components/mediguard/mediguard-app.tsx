@@ -35,7 +35,7 @@ function localTime() {
   return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date())
 }
 
-function playTone() {
+function playTone(style: AppData["soundStyle"]) {
   try {
     const AudioContextClass = window.AudioContext
     if (!AudioContextClass) return false
@@ -43,7 +43,7 @@ function playTone() {
     const oscillator = context.createOscillator()
     const gain = context.createGain()
     oscillator.type = "sine"
-    oscillator.frequency.value = 660
+    oscillator.frequency.value = style === "Bright chime" ? 880 : 660
     gain.gain.setValueAtTime(0.0001, context.currentTime)
     gain.gain.exponentialRampToValueAtTime(0.08, context.currentTime + 0.03)
     gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.35)
@@ -82,30 +82,39 @@ export function MediGuardApp() {
   const saveMedicine = (values: Omit<Medicine, "id" | "status">, id?: string) => {
     const currentMedicine = id ? data.medicines.find((item) => item.id === id) : undefined
     const medicine: Medicine = { ...values, id: id ?? makeId(), status: currentMedicine?.status ?? "Active" }
-    updateData((current) => ({ ...current, medicines: id ? current.medicines.map((item) => item.id === id ? medicine : item) : [medicine, ...current.medicines], doses: id ? current.doses : [...current.doses, { id: makeId(), medicineId: medicine.id, time: medicine.time, status: "Upcoming" }], audit: addAudit(current, id ? `${medicine.name} details updated` : `${medicine.name} added to demo list`) }))
+    const times = medicine.frequency === "Three times daily" ? [medicine.time, medicine.secondTime, medicine.thirdTime] : medicine.frequency === "Twice daily" ? [medicine.time, medicine.secondTime] : [medicine.time]
+    const scheduleTimes = medicine.frequency === "As needed" || medicine.time === "As needed" ? [] : times.filter((time): time is string => Boolean(time))
+    updateData((current) => {
+      const previousDoses = current.doses.filter((dose) => dose.medicineId === medicine.id)
+      const nextDoses = scheduleTimes.map((time, index) => previousDoses[index] ? { ...previousDoses[index], time } : { id: makeId(), medicineId: medicine.id, time, status: "Upcoming" as const })
+      const preservedHistory = previousDoses.slice(scheduleTimes.length).filter((dose) => dose.status !== "Upcoming")
+      return { ...current, medicines: id ? current.medicines.map((item) => item.id === id ? medicine : item) : [medicine, ...current.medicines], doses: [...current.doses.filter((dose) => dose.medicineId !== medicine.id), ...nextDoses, ...preservedHistory], lastSafetyReview: undefined, audit: addAudit(current, id ? `${medicine.name} details updated` : `${medicine.name} added to demo list`) }
+    })
     setModal(null)
     setEditingMedicine(null)
-    notify(id ? "Medicine details updated in the demo list." : "Medicine added to your demo list.")
+    notify(id ? "Medicine details and scheduled times updated in the demo." : "Medicine and reminder schedule added to the demo list.")
   }
   const archiveMedicine = (medicine: Medicine) => {
     if (!window.confirm(`Move ${medicine.name} to medication history? This will not affect any real prescription.`)) return
-    updateData((current) => ({ ...current, medicines: current.medicines.map((item) => item.id === medicine.id ? { ...item, status: "Completed" } : item), audit: addAudit(current, `${medicine.name} moved to demo history`) }))
+    updateData((current) => ({ ...current, medicines: current.medicines.map((item) => item.id === medicine.id ? { ...item, status: "Completed" } : item), lastSafetyReview: undefined, audit: addAudit(current, `${medicine.name} moved to demo history`) }))
     notify(`${medicine.name} moved to history. Your list has been preserved.`)
   }
   const setDose = (id: string, status: DoseStatus) => updateData((current) => ({ ...current, doses: current.doses.map((dose) => dose.id === id ? { ...dose, status, confirmedAt: status === "Taken" ? localTime() : undefined } : dose), audit: status === "Taken" ? addAudit(current, "Dose confirmation recorded in demo") : current.audit }))
-  const updateProfile = (profile: AppData["profile"]) => updateData((current) => ({ ...current, profile, audit: addAudit(current, "Demo profile updated") }))
+  const updateProfile = (profile: AppData["profile"]) => updateData((current) => ({ ...current, profile, lastSafetyReview: undefined, audit: addAudit(current, "Demo profile updated") }))
   const updateCaregiver = (caregiver: AppData["caregiver"]) => updateData((current) => ({ ...current, caregiver }))
+  const updateLargeText = (largeText: boolean) => updateData((current) => ({ ...current, largeText }))
+  const updateSoundStyle = (soundStyle: AppData["soundStyle"]) => updateData((current) => ({ ...current, soundStyle }))
   const addSymptom = (report: SideEffectReport) => { updateData((current) => ({ ...current, sideEffects: [...current.sideEffects, report], audit: addAudit(current, "Symptom note added to demo log") })); setModal(null); notify("Symptom note saved locally in the demo.") }
-  const addScannedSample = (fields: { name: string; strength: string; dosage: string; frequency: string; time: string }, fileName: string) => {
+  const addScannedSample = (fields: { name: string; ingredient: string; strength: string; dosage: string; frequency: string; time: string; food: string; duration: string; doctor: string }, _fileName: string) => {
     const now = new Date().toISOString().slice(0, 10)
-    const values = { name: fields.name, ingredient: "Fictional extraction example", strength: fields.strength, dosage: fields.dosage, frequency: fields.frequency, time: fields.time, food: "Check the original label", duration: "Not specified", startDate: now, doctor: "Not verified", stock: 30 }
+    const values = { name: fields.name, ingredient: fields.ingredient, strength: fields.strength, dosage: fields.dosage, frequency: fields.frequency, time: fields.time, secondTime: "", thirdTime: "", food: fields.food, duration: fields.duration, startDate: now, endDate: "", instructions: "Fictional sample values · not extracted from the selected file.", doctor: fields.doctor, stock: 30 }
     const id = makeId()
     const medicine: Medicine = { ...values, id, status: "Active" }
-    updateData((current) => ({ ...current, medicines: [medicine, ...current.medicines], doses: [...current.doses, { id: makeId(), medicineId: id, time: fields.time, status: "Upcoming" }], prescriptions: [{ id: makeId(), title: "Scanned prescription · demo", date: new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date()), doctor: "Not verified", status: "Synthetic extraction · review", fileName }, ...current.prescriptions], audit: addAudit(current, "Synthetic prescription extraction reviewed") }))
+    updateData((current) => ({ ...current, medicines: [medicine, ...current.medicines], doses: fields.frequency === "As needed" ? current.doses : [...current.doses, { id: makeId(), medicineId: id, time: fields.time, status: "Upcoming" }], lastSafetyReview: undefined, prescriptions: [{ id: makeId(), title: "Scanned prescription · demo", date: new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date()), doctor: fields.doctor, status: "Synthetic demo · not verified", fileName: "Local sample file · name not retained" }, ...current.prescriptions], audit: addAudit(current, "Synthetic prescription demo reviewed") }))
     setModal(null)
-    notify("Fictional sample added. Verify all details against the original prescription.")
+    notify("Fictional sample added to this demo. No real OCR or prescription record was created.")
   }
-  const updateStock = (medicine: Medicine, amount: number) => updateData((current) => ({ ...current, medicines: current.medicines.map((item) => item.id === medicine.id ? { ...item, stock: Math.min(10000, item.stock + amount) } : item), audit: addAudit(current, `Demo stock changed for ${medicine.name}`) }))
+  const updateStock = (medicine: Medicine, amount: number) => updateData((current) => ({ ...current, medicines: current.medicines.map((item) => item.id === medicine.id ? { ...item, stock: Math.min(10000, amount) } : item), audit: addAudit(current, `Demo stock changed for ${medicine.name}`) }))
   const toggleNotifications = async () => {
     if (data.notificationsEnabled) { updateData((current) => ({ ...current, notificationsEnabled: false })); notify("Browser notifications turned off."); return }
     if (!("Notification" in window)) { notify("Browser notifications are not supported here."); return }
@@ -114,7 +123,7 @@ export function MediGuardApp() {
     else notify("Notification permission was not granted. You can change it in browser settings.")
   }
   const toggleSound = () => updateData((current) => ({ ...current, soundEnabled: !current.soundEnabled }))
-  const testSound = () => { const played = playTone(); if (!played) notify("Sound preview is unavailable in this browser.") }
+  const testSound = () => { const played = playTone(data.soundStyle); if (!played) notify("Sound preview is unavailable in this browser.") }
   const exportData = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), mode: "synthetic-demo", data }, null, 2)], { type: "application/json" }))
     const anchor = document.createElement("a")
@@ -134,32 +143,33 @@ export function MediGuardApp() {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return
     if (event.key === "Enter") go("medicines")
   }
+  const initials = `${data.profile.firstName.trim().slice(0, 1)}${data.profile.lastName.trim().slice(0, 1)}`.toUpperCase() || "AM"
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${data.largeText ? " text-large" : ""}`}>
       <aside className={`sidebar${mobileNavOpen ? " mobile-open" : ""}`} aria-label="Main navigation">
         <div className="brand-lockup"><span className="brand-mark"><Stethoscope aria-hidden="true" /></span><span><strong>MediGuard<span>AI</span></strong><small>Medication, made clearer</small></span><button className="mobile-close icon-action" type="button" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)}><X aria-hidden="true" /></button></div>
         <DemoNotice compact />
-        <nav className="primary-nav" aria-label="Primary"><span className="nav-label">YOUR CARE</span>{navItems.map(({ key, label, icon: Icon }) => <button key={key} type="button" className={`nav-item${page === key ? " active" : ""}`} aria-current={page === key ? "page" : undefined} onClick={() => go(key)}><Icon aria-hidden="true" /><span>{label}</span>{key === "safety" ? <i className="nav-indicator" aria-label="One demo note" /> : null}</button>)}</nav>
+        <nav className="primary-nav" aria-label="Primary"><span className="nav-label">YOUR CARE</span>{navItems.map(({ key, label, icon: Icon }) => <button key={key} type="button" className={`nav-item${page === key ? " active" : ""}`} aria-current={page === key ? "page" : undefined} onClick={() => go(key)}><Icon aria-hidden="true" /><span>{label}</span>{key === "safety" ? <i className="nav-indicator" aria-label="Three synthetic examples" /> : null}</button>)}</nav>
         <div className="sidebar-helper"><span className="helper-icon"><CircleHelp aria-hidden="true" /></span><div><strong>Need a hand?</strong><span>Ask the demo assistant</span><button type="button" onClick={() => setModal("assistant")}>Open assistant <span aria-hidden="true">→</span></button></div></div>
-        <div className="sidebar-bottom"><button className="profile-switcher" type="button" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(!profileMenuOpen)}><span className="profile-avatar">AM</span><span className="profile-switcher-copy"><strong>{data.profile.firstName} {data.profile.lastName}</strong><small>Patient profile · Demo</small></span><ChevronDown aria-hidden="true" /></button></div>
+        <div className="sidebar-bottom"><button className="profile-switcher" type="button" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(!profileMenuOpen)}><span className="profile-avatar">{initials}</span><span className="profile-switcher-copy"><strong>{data.profile.firstName} {data.profile.lastName}</strong><small>Patient profile · Demo</small></span><ChevronDown aria-hidden="true" /></button></div>
       </aside>
       {mobileNavOpen ? <button className="nav-scrim" type="button" aria-label="Close navigation menu" onClick={() => setMobileNavOpen(false)} /> : null}
       <div className="app-main">
-        <header className="topbar"><div className="topbar-left"><button className="mobile-menu icon-action" type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu aria-hidden="true" /></button><div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{pageName(page)}</strong></div></div><div className="topbar-actions"><label className="global-search"><Search aria-hidden="true" /><span className="sr-only">Search medicines</span><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={handleSearchKey} placeholder="Search medicines" /><kbd>↵</kbd></label><button className="header-icon-button" type="button" aria-label="Open notifications" onClick={() => setModal("notifications")}><Bell aria-hidden="true" /><i>3</i></button><button className="topbar-avatar" type="button" aria-label="Open profile menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(!profileMenuOpen)}>AM</button></div>
-          {profileMenuOpen ? <div className="profile-menu" role="menu" aria-label="Profile shortcuts"><div className="profile-menu-head"><span className="profile-avatar">AM</span><span><strong>{data.profile.firstName} {data.profile.lastName}</strong><small>Patient · Demo account</small></span></div>{utilityItems.map(({ key, label, icon: Icon }) => <button role="menuitem" key={key} type="button" onClick={() => go(key)}><Icon aria-hidden="true" />{label}</button>)}</div> : null}
+        <header className="topbar"><div className="topbar-left"><button className="mobile-menu icon-action" type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu aria-hidden="true" /></button><div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{pageName(page)}</strong></div></div><div className="topbar-actions"><label className="global-search"><Search aria-hidden="true" /><span className="sr-only">Search medicines</span><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} onKeyDown={handleSearchKey} placeholder="Search medicines" /><kbd>↵</kbd></label><button className="header-icon-button" type="button" aria-label={data.notificationsRead ? "Open notifications" : "Open notifications, 3 unread"} onClick={() => setModal("notifications")}><Bell aria-hidden="true" />{data.notificationsRead ? null : <i>3</i>}</button><button className="topbar-avatar" type="button" aria-label="Open profile menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(!profileMenuOpen)}>{initials}</button></div>
+          {profileMenuOpen ? <div className="profile-menu" role="menu" aria-label="Profile shortcuts"><div className="profile-menu-head"><span className="profile-avatar">{initials}</span><span><strong>{data.profile.firstName} {data.profile.lastName}</strong><small>Patient · Demo account</small></span></div>{utilityItems.map(({ key, label, icon: Icon }) => <button role="menuitem" key={key} type="button" onClick={() => go(key)}><Icon aria-hidden="true" />{label}</button>)}</div> : null}
         </header>
         <main className="main-content" onClick={() => profileMenuOpen && setProfileMenuOpen(false)}>
           {page === "home" ? <DashboardScreen data={data} onDose={setDose} onNavigate={(next) => go(next)} onOpenAdd={() => { setEditingMedicine(null); setModal("medicine") }} onOpenScan={() => setModal("scan")} /> : null}
           {page === "medicines" ? <MedicinesScreen data={data} searchQuery={searchQuery} onSearchChange={setSearchQuery} onAdd={() => { setEditingMedicine(null); setModal("medicine") }} onEdit={(medicine) => { setEditingMedicine(medicine); setModal("medicine") }} onArchive={archiveMedicine} onScan={() => setModal("scan")} notify={notify} /> : null}
-          {page === "safety" ? <SafetyScreen data={data} onNavigate={(next) => go(next)} onReview={() => updateData((current) => ({ ...current, audit: addAudit(current, "Synthetic safety review acknowledged") }))} /> : null}
-          {page === "schedule" ? <ScheduleScreen data={data} onDose={setDose} notificationsEnabled={data.notificationsEnabled} soundEnabled={data.soundEnabled} onNotificationToggle={toggleNotifications} onSoundToggle={toggleSound} onSoundTest={testSound} notify={notify} /> : null}
+          {page === "safety" ? <SafetyScreen data={data} onNavigate={(next) => go(next)} onReview={() => updateData((current) => ({ ...current, lastSafetyReview: new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date()), audit: addAudit(current, "Synthetic safety review acknowledged") }))} /> : null}
+          {page === "schedule" ? <ScheduleScreen data={data} onDose={setDose} notificationsEnabled={data.notificationsEnabled} soundEnabled={data.soundEnabled} soundStyle={data.soundStyle} onNotificationToggle={toggleNotifications} onSoundToggle={toggleSound} onSoundStyleChange={updateSoundStyle} onSoundTest={testSound} notify={notify} /> : null}
           {page === "care" ? <CareCircleScreen data={data} onUpdate={updateCaregiver} notify={notify} /> : null}
           {page === "profile" ? <ProfileScreen data={data} onUpdate={updateProfile} notify={notify} /> : null}
           {page === "sideEffects" ? <SideEffectsScreen data={data} onAdd={() => setModal("symptom")} notify={notify} /> : null}
           {page === "refills" ? <RefillsScreen data={data} onStock={updateStock} notify={notify} /> : null}
           {page === "reports" ? <ReportsScreen data={data} notify={notify} /> : null}
-          {page === "settings" ? <SettingsScreen data={data} onReset={resetDemo} onExport={exportData} onNavigate={(next) => go(next)} notify={notify} /> : null}
+          {page === "settings" ? <SettingsScreen data={data} onReset={resetDemo} onExport={exportData} onNavigate={(next) => go(next)} onLargeTextChange={updateLargeText} notify={notify} /> : null}
           <footer className="app-footer"><span>© 2026 MediGuard AI · Prototype</span><span><ShieldCheck aria-hidden="true" />Private demo · Synthetic data</span><button type="button" onClick={() => setModal("assistant")}><MessageCircle aria-hidden="true" />Help</button></footer>
         </main>
       </div>
@@ -170,7 +180,7 @@ export function MediGuardApp() {
       <ScanDialog open={modal === "scan"} onClose={() => setModal(null)} onAdd={addScannedSample} />
       <SymptomDialog open={modal === "symptom"} medicines={data.medicines} onClose={() => setModal(null)} onSave={addSymptom} />
       <AssistantDialog open={modal === "assistant"} onClose={() => setModal(null)} />
-      <NotificationsDialog open={modal === "notifications"} onClose={() => setModal(null)} onClear={() => notify("Sample notifications marked as read.")} />
+      <NotificationsDialog open={modal === "notifications"} onClose={() => setModal(null)} read={data.notificationsRead} onClear={() => { updateData((current) => ({ ...current, notificationsRead: true })); notify("All demo notifications marked as read.") }} />
     </div>
   )
 }

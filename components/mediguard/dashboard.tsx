@@ -29,12 +29,16 @@ export function DashboardScreen({ data, onDose, onNavigate, onOpenAdd, onOpenSca
   const activeMedicines = data.medicines.filter((medicine) => medicine.status === "Active")
   const taken = data.doses.filter((dose) => dose.status === "Taken").length
   const remaining = data.doses.filter((dose) => dose.status === "Upcoming" || dose.status === "Unconfirmed").length
-  const completedCount = data.doses.filter((dose) => dose.status === "Taken" || dose.status === "Unconfirmed").length
-  const adherence = completedCount ? Math.round((taken / completedCount) * 100) : 100
+  const adherence = Math.round(adherenceData.reduce((total, day) => total + day.taken, 0) / adherenceData.length)
+  const toMinutes = (time: string) => {
+    const [clock, period] = time.split(" ")
+    const [hours, minutes] = clock.split(":").map(Number)
+    return ((hours % 12) + (period === "PM" ? 12 : 0)) * 60 + minutes
+  }
   const doseRows = data.doses
     .map((dose) => ({ dose, medicine: data.medicines.find((medicine) => medicine.id === dose.medicineId) }))
     .filter((item) => item.medicine?.status === "Active")
-    .sort((a, b) => a.dose.time.localeCompare(b.dose.time))
+    .sort((a, b) => toMinutes(a.dose.time) - toMinutes(b.dose.time))
 
   return (
     <div className="screen-stack">
@@ -55,12 +59,11 @@ export function DashboardScreen({ data, onDose, onNavigate, onOpenAdd, onOpenSca
           </div>
           <p>One step at a time</p>
         </div>
-        <div className="welcome-decoration" aria-hidden="true"><span /><span /><span /></div>
       </section>
 
       <div className="stat-grid">
         {statTiles.map(({ label, icon: Icon, tone }) => {
-          const value = label === "Active medicines" ? activeMedicines.length : label === "Doses today" ? `${taken} / ${data.doses.length}` : label === "Safety notes" ? "1 demo" : `${adherence}%`
+          const value = label === "Active medicines" ? activeMedicines.length : label === "Doses today" ? `${taken} / ${data.doses.length}` : label === "Safety notes" ? "3 demo" : `${adherence}%`
           const detail = label === "Active medicines" ? "In your current list" : label === "Doses today" ? `${remaining} still to confirm` : label === "Safety notes" ? "Synthetic examples only" : "Across the last 7 days"
           const action = label === "Safety notes" ? () => onNavigate("safety") : label === "Weekly adherence" ? () => onNavigate("reports") : label === "Active medicines" ? () => onNavigate("medicines") : () => onNavigate("schedule")
           return <button key={label} className="stat-card" type="button" onClick={action}><span className={`stat-icon ${tone}`}><Icon aria-hidden="true" /></span><span className="stat-copy"><span className="stat-label">{label}</span><strong>{value}</strong><span className="stat-detail">{detail}</span></span><ChevronRight className="stat-chevron" aria-hidden="true" /></button>
@@ -77,7 +80,7 @@ export function DashboardScreen({ data, onDose, onNavigate, onOpenAdd, onOpenSca
                 <div className="dose-avatar"><Pill aria-hidden="true" /></div>
                 <div className="dose-info"><strong>{medicine?.name}</strong><span>{medicine?.strength} · {medicine?.dosage}</span><small>{medicine?.food}</small></div>
                 <div className="dose-actions">
-                  {dose.status === "Taken" ? <StatusPill tone="good"><Check aria-hidden="true" />Taken</StatusPill> : <><button className="button button-small" type="button" onClick={() => onDose(dose.id, "Taken")}><Check aria-hidden="true" />Taken</button><button className="icon-action" type="button" title="Snooze dose" aria-label={`Snooze ${medicine?.name}`} onClick={() => onDose(dose.id, "Snoozed")}><BellRing aria-hidden="true" /></button></>}
+                  {dose.status === "Taken" ? <StatusPill tone="good"><Check aria-hidden="true" />Taken</StatusPill> : <><button className="button button-small" type="button" aria-label={`Mark ${medicine?.name} as taken`} onClick={() => onDose(dose.id, "Taken")}><Check aria-hidden="true" />Mark taken</button><button className="icon-action" type="button" title="Snooze dose" aria-label={`Snooze ${medicine?.name}`} onClick={() => onDose(dose.id, "Snoozed")}><BellRing aria-hidden="true" /></button></>}
                 </div>
               </div>
             )) : <div className="inline-empty">No doses are scheduled today. Your schedule will appear here when you add a medicine.</div>}
@@ -92,7 +95,7 @@ export function DashboardScreen({ data, onDose, onNavigate, onOpenAdd, onOpenSca
               <AreaChart data={adherenceData} margin={{ top: 12, right: 8, left: -20, bottom: 0 }}>
                 <defs><linearGradient id="takenArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.2} /><stop offset="95%" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} dy={10} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 14 }} dy={10} />
                 <YAxis domain={[0, 100]} ticks={[0, 50, 100]} axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickFormatter={(value) => `${value}%`} />
                 <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", background: "var(--card)", color: "var(--foreground)" }} formatter={(value) => [`${value}%`, "Confirmed"]} />
                 <Area type="monotone" dataKey="taken" stroke="var(--primary)" strokeWidth={3} fill="url(#takenArea)" activeDot={{ r: 5, fill: "var(--primary)" }} />

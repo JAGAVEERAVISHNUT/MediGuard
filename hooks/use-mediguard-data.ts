@@ -21,7 +21,18 @@ export function useMediGuardData() {
           Array.isArray((parsed as AppData).doses) &&
           Array.isArray((parsed as AppData).prescriptions)
         ) {
-          setData({ ...seedData, ...(parsed as AppData) })
+          const savedData = parsed as Partial<AppData>
+          setData({
+            ...seedData,
+            ...savedData,
+            profile: { ...seedData.profile, ...savedData.profile },
+            caregiver: { ...seedData.caregiver, ...savedData.caregiver },
+            medicines: savedData.medicines!.map((medicine) => ({ ...medicine, instructions: medicine.instructions ?? "" })),
+            notificationsRead: savedData.notificationsRead ?? false,
+            soundStyle: savedData.soundStyle ?? "Soft chime",
+            largeText: savedData.largeText ?? false,
+            language: "English",
+          })
         }
       }
     } catch {

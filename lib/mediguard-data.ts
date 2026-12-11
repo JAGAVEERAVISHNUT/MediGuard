@@ -10,10 +10,13 @@ export interface Medicine {
   dosage: string
   frequency: string
   time: string
+  secondTime?: string
+  thirdTime?: string
   food: string
   duration: string
   startDate: string
   endDate?: string
+  instructions: string
   doctor: string
   stock: number
   status: MedicineStatus
@@ -61,6 +64,8 @@ export interface AppData {
     conditions: string
     clinician: string
     clinicianPhone: string
+    emergencyContact: string
+    emergencyPhone: string
   }
   medicines: Medicine[]
   doses: Dose[]
@@ -76,21 +81,27 @@ export interface AppData {
     escalation: boolean
   }
   notificationsEnabled: boolean
+  notificationsRead: boolean
   soundEnabled: boolean
+  soundStyle: "Soft chime" | "Bright chime"
+  largeText: boolean
+  language: "English"
+  lastSafetyReview?: string
   audit: AuditEvent[]
 }
 
 export const seedData: AppData = {
-  profile: { firstName: "Alex", lastName: "Morgan", dateOfBirth: "1988-04-16", bloodType: "", allergies: "", conditions: "", clinician: "Dr. Priya Patel", clinicianPhone: "" },
+  profile: { firstName: "Alex", lastName: "Morgan", dateOfBirth: "1968-04-16", bloodType: "", allergies: "Penicillin (synthetic demo profile)", conditions: "Type 2 diabetes and hypertension (synthetic demo profile)", clinician: "Dr. Priya Patel", clinicianPhone: "", emergencyContact: "Sarah Morgan", emergencyPhone: "" },
   medicines: [
-    { id: "med-losartan", name: "Losartan", ingredient: "Losartan potassium", strength: "50 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 AM", food: "With or without food", duration: "Ongoing", startDate: "2025-02-12", doctor: "Dr. Priya Patel", stock: 18, status: "Active" },
-    { id: "med-metformin", name: "Metformin XR", ingredient: "Metformin hydrochloride", strength: "500 mg", dosage: "1 tablet", frequency: "Twice daily", time: "8:00 AM", food: "With a meal", duration: "Ongoing", startDate: "2025-01-04", doctor: "Dr. Priya Patel", stock: 24, status: "Active" },
-    { id: "med-vitamin-d", name: "Vitamin D3", ingredient: "Cholecalciferol", strength: "1,000 IU", dosage: "1 capsule", frequency: "Once daily", time: "1:00 PM", food: "With a meal", duration: "12 weeks", startDate: "2025-06-01", doctor: "Dr. Priya Patel", stock: 9, status: "Active" },
-    { id: "med-atorvastatin", name: "Atorvastatin", ingredient: "Atorvastatin calcium", strength: "20 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 PM", food: "With or without food", duration: "Ongoing", startDate: "2025-03-18", doctor: "Dr. Priya Patel", stock: 32, status: "Active" },
+    { id: "med-losartan", name: "Losartan", ingredient: "Losartan potassium", strength: "50 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 AM", food: "With or without food", duration: "Ongoing", startDate: "2025-02-12", instructions: "", doctor: "Dr. Priya Patel", stock: 18, status: "Active" },
+    { id: "med-metformin", name: "Metformin XR", ingredient: "Metformin hydrochloride", strength: "500 mg", dosage: "1 tablet", frequency: "Twice daily", time: "8:00 AM", secondTime: "6:00 PM", food: "With a meal", duration: "Ongoing", startDate: "2025-01-04", instructions: "", doctor: "Dr. Priya Patel", stock: 24, status: "Active" },
+    { id: "med-vitamin-d", name: "Vitamin D3", ingredient: "Cholecalciferol", strength: "1,000 IU", dosage: "1 capsule", frequency: "Once daily", time: "1:00 PM", food: "With a meal", duration: "12 weeks", startDate: "2025-06-01", instructions: "", doctor: "Dr. Priya Patel", stock: 9, status: "Active" },
+    { id: "med-atorvastatin", name: "Atorvastatin", ingredient: "Atorvastatin calcium", strength: "20 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 PM", food: "With or without food", duration: "Ongoing", startDate: "2025-03-18", instructions: "", doctor: "Dr. Priya Patel", stock: 32, status: "Active" },
   ],
   doses: [
     { id: "dose-losartan-am", medicineId: "med-losartan", time: "8:00 AM", status: "Taken", confirmedAt: "8:06 AM" },
     { id: "dose-metformin-am", medicineId: "med-metformin", time: "8:00 AM", status: "Taken", confirmedAt: "8:08 AM" },
+    { id: "dose-metformin-pm", medicineId: "med-metformin", time: "6:00 PM", status: "Upcoming" },
     { id: "dose-vitamin-d", medicineId: "med-vitamin-d", time: "1:00 PM", status: "Upcoming" },
     { id: "dose-atorvastatin", medicineId: "med-atorvastatin", time: "8:00 PM", status: "Upcoming" },
   ],
@@ -103,11 +114,16 @@ export const seedData: AppData = {
   ],
   caregiver: { name: "Sarah Morgan", relationship: "Daughter", email: "", consent: false, shareDoses: true, shareSafety: false, escalation: false },
   notificationsEnabled: false,
+  notificationsRead: false,
   soundEnabled: false,
+  soundStyle: "Soft chime",
+  largeText: false,
+  language: "English",
   audit: [
     { id: "audit-1", label: "Demo medication profile created", date: "June 1, 2025" },
     { id: "audit-2", label: "Current medication list verified in demo", date: "June 1, 2025" },
   ],
+  lastSafetyReview: undefined,
 }
 
 export const adherenceData = [

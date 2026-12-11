@@ -615,6 +615,14 @@ svg { width: 18px; height: 18px; flex: 0 0 auto; }
 .extraction-header h3 { margin: 3px 0 0; font-size: 14px; }
 .extraction-confidence { padding: 5px 8px; border-radius: 99px; background: var(--secondary); color: var(--secondary-foreground); font-size: 14px; }
 .extraction-panel > p { margin: 0; color: var(--muted-foreground); font-size: 14px; }
+.medicine-example .extraction-header { margin-bottom: 0; }
+.medicine-example-facts { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 12px; border-radius: 9px; background: var(--muted); }
+.medicine-example-facts > div { min-width: 180px; flex: 1; }
+.medicine-example-facts dt { color: var(--muted-foreground); font-size: 14px; }
+.medicine-example-facts dd { margin: 4px 0 0; color: var(--foreground); font-size: 14px; font-weight: 600; }
+.medicine-example-section h4 { margin: 0 0 4px; color: var(--foreground); font-size: 14px; }
+.medicine-example-section p { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 1.5; }
+.medicine-example .medicine-example-disclaimer { padding-top: 12px; border-top: 1px solid var(--border); line-height: 1.5; }
 .scan-privacy-note span { font-size: 14px; line-height: 1.5; }
 .assistant-demo-label { display: flex; align-items: center; gap: 7px; padding: 10px 16px; background: var(--secondary); color: var(--secondary-foreground); font-size: 14px; }
 .assistant-demo-label svg { width: 14px; height: 14px; }

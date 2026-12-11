@@ -105,6 +105,31 @@ const prescriptionExamples: { label: string; explanation: string; fields: Extrac
     explanation: "Losartan is commonly used to treat high blood pressure. The strength and schedule below are fictional examples, not instructions for you.",
     fields: { name: "Losartan", ingredient: "Losartan", strength: "50 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 AM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
   },
+  {
+    label: "Atorvastatin example",
+    explanation: "Atorvastatin is commonly used to lower cholesterol. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Atorvastatin", ingredient: "Atorvastatin", strength: "20 mg", dosage: "1 tablet", frequency: "Once daily", time: "8:00 PM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
+  },
+  {
+    label: "Levothyroxine example",
+    explanation: "Levothyroxine is used to replace thyroid hormone. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Levothyroxine", ingredient: "Levothyroxine", strength: "50 mcg", dosage: "1 tablet", frequency: "Once daily", time: "7:00 AM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
+  },
+  {
+    label: "Amlodipine example",
+    explanation: "Amlodipine is commonly used to treat high blood pressure. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Amlodipine", ingredient: "Amlodipine", strength: "5 mg", dosage: "1 tablet", frequency: "Once daily", time: "9:00 AM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
+  },
+  {
+    label: "Omeprazole example",
+    explanation: "Omeprazole is used to reduce stomach acid. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Omeprazole", ingredient: "Omeprazole", strength: "20 mg", dosage: "1 capsule", frequency: "Once daily", time: "8:00 AM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
+  },
+  {
+    label: "Sertraline example",
+    explanation: "Sertraline is used to treat conditions including depression and anxiety. The strength and schedule below are fictional examples, not instructions for you.",
+    fields: { name: "Sertraline", ingredient: "Sertraline", strength: "50 mg", dosage: "1 tablet", frequency: "Once daily", time: "9:00 AM", food: "Not specified", duration: "Example only", doctor: "Demo clinician" },
+  },
 ]
 
 export function ScanDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => void; onAdd: (fields: ExtractedFields, fileName: string) => void }) {

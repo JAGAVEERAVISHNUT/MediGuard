@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { Activity, Bell, CalendarClock, Check, ChevronDown, CircleHelp, FileText, HeartPulse, Home, Menu, MessageCircle, Pill, Plus, Radio, Search, Settings, ShieldCheck, Stethoscope, UsersRound, X } from "lucide-react"
+import { Activity, Bell, CalendarClock, Check, ChevronDown, CircleHelp, FileText, HeartPulse, Home, Menu, MessageCircle, Pill, Plus, Radio, ScanLine, Search, Settings, ShieldCheck, Stethoscope, UsersRound, X } from "lucide-react"
 import { useSafetySimulation } from "@/hooks/use-safety-simulation"
 import { SmartBottleScreen } from "./smart-bottle"
+import { MedicineIdentification } from "./medicine-identification"
 import { useMediGuardData } from "@/hooks/use-mediguard-data"
 import { makeId, seedData, type AppData, type DoseStatus, type Medicine, type PageKey, type SideEffectReport } from "@/lib/mediguard-data"
 import { DashboardScreen } from "./dashboard"
@@ -14,7 +15,7 @@ import { ProfileScreen, RefillsScreen, ReportsScreen, SettingsScreen, SideEffect
 import { AssistantDialog, MedicineDialog, NotificationsDialog, ScanDialog, SymptomDialog } from "./dialogs"
 import { DemoNotice } from "./common"
 
-type ModalKey = "medicine" | "scan" | "assistant" | "notifications" | "symptom" | null
+type ModalKey = "medicine" | "scan" | "identify" | "assistant" | "notifications" | "symptom" | null
 const navItems: { key: PageKey; label: string; icon: typeof Home }[] = [
   { key: "home", label: "Home", icon: Home },
   { key: "medicines", label: "My medicines", icon: Pill },
@@ -166,7 +167,7 @@ export function MediGuardApp() {
           {profileMenuOpen ? <div className="profile-menu" role="menu" aria-label="Profile shortcuts"><div className="profile-menu-head"><span className="profile-avatar">{initials}</span><span><strong>{data.profile.firstName} {data.profile.lastName}</strong><small>Patient · Demo account</small></span></div>{utilityItems.map(({ key, label, icon: Icon }) => <button role="menuitem" key={key} type="button" onClick={() => go(key)}><Icon aria-hidden="true" />{label}</button>)}<Link role="menuitem" href="/account" className="account-menu-link"><ShieldCheck aria-hidden="true" />Account &amp; sign in</Link></div> : null}
         </header>
         <main className="main-content" onClick={() => profileMenuOpen && setProfileMenuOpen(false)}>
-          {page === "home" ? <><div className="simulation-shortcuts"><button type="button" onClick={() => go("smartBottle")}><Radio aria-hidden="true" /><span><strong>SmartBottle</strong><small>{simulation.bottle.refillPending ? "Recalibration needed" : "Simulated bottle · " + simulation.bottle.id}</small></span></button><button type="button" onClick={() => { setOpenVerification(true); go("medicines") }}><Pill aria-hidden="true" /><span><strong>Dispensing verification</strong><small>{simulation.review}</small></span></button></div><DashboardScreen data={data} onDose={setDose} onNavigate={(next) => go(next)} onOpenAdd={() => { setEditingMedicine(null); setModal("medicine") }} onOpenScan={() => setModal("scan")} /></> : null}
+          {page === "home" ? <><div className="simulation-shortcuts"><button type="button" onClick={() => setModal("identify")}><ScanLine aria-hidden="true" /><span><strong>Identify medicine</strong><small>Read a medicine label with AI</small></span></button><button type="button" onClick={() => go("smartBottle")}><Radio aria-hidden="true" /><span><strong>SmartBottle</strong><small>{simulation.bottle.refillPending ? "Recalibration needed" : "Simulated bottle · " + simulation.bottle.id}</small></span></button><button type="button" onClick={() => { setOpenVerification(true); go("medicines") }}><Pill aria-hidden="true" /><span><strong>Dispensing verification</strong><small>{simulation.review}</small></span></button></div><DashboardScreen data={data} onDose={setDose} onNavigate={(next) => go(next)} onOpenAdd={() => { setEditingMedicine(null); setModal("medicine") }} onOpenScan={() => setModal("scan")} /></> : null}
           {page === "safety" && (simulation.events.some((event) => event.type !== "Expected removal") || new Set(simulation.doseLogs.map((entry) => entry.product)).size > 1) ? <div className="simulation-alert" role="status"><ShieldCheck aria-hidden="true" /><span><strong>Simulation alerts</strong><br />{simulation.events.filter((event) => event.type !== "Expected removal").length} unexpected or uncertain bottle events · {new Set(simulation.doseLogs.map((entry) => entry.product)).size > 1 ? "potential duplicate example ingredient" : "no duplicate example products"}. No clinical evaluation or message was sent.</span><button type="button" className="button button-quiet" onClick={() => go("smartBottle")}>View bottle</button></div> : null}
           {page === "schedule" && simulation.review === "Simulated approval" && simulation.comparison.tablets ? <div className="simulation-alert"><CalendarClock aria-hidden="true" /><span><strong>Simulated schedule preview only</strong><br />{simulation.comparison.tablets} × {simulation.dispensed.strengthMg} mg (= {simulation.prescribed.doseMg} mg prescribed dose). No real schedule is activated.</span></div> : null}
           {page === "medicines" ? <MedicinesScreen initialVerification={openVerification} simulation={simulation} data={data} searchQuery={searchQuery} onSearchChange={setSearchQuery} onAdd={() => { setEditingMedicine(null); setModal("medicine") }} onEdit={(medicine) => { setEditingMedicine(medicine); setModal("medicine") }} onArchive={archiveMedicine} onScan={() => setModal("scan")} notify={notify} /> : null}
@@ -187,6 +188,7 @@ export function MediGuardApp() {
       {toast ? <div className="toast-message" role="status" aria-live="polite"><Check aria-hidden="true" />{toast}</div> : null}
       <MedicineDialog open={modal === "medicine"} medicine={editingMedicine} onClose={() => { setModal(null); setEditingMedicine(null) }} onSave={saveMedicine} />
       <ScanDialog open={modal === "scan"} onClose={() => setModal(null)} onAdd={addScannedSample} />
+      <MedicineIdentification open={modal === "identify"} onClose={() => setModal(null)} />
       <SymptomDialog open={modal === "symptom"} medicines={data.medicines} onClose={() => setModal(null)} onSave={addSymptom} />
       <AssistantDialog open={modal === "assistant"} onClose={() => setModal(null)} />
       <NotificationsDialog open={modal === "notifications"} onClose={() => setModal(null)} read={data.notificationsRead} onClear={() => { updateData((current) => ({ ...current, notificationsRead: true })); notify("All demo notifications marked as read.") }} />

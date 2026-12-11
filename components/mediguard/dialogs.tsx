@@ -7,7 +7,7 @@ import { ArrowUpRight, Check, FileText, Info, LoaderCircle, MessageCircle, Pill,
 import type { Medicine, SideEffectReport } from "@/lib/mediguard-data"
 import { makeId } from "@/lib/mediguard-data"
 
-function ModalFrame({ open, title, description, onClose, children, wide = false }: { open: boolean; title: string; description: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
+export function ModalFrame({ open, title, description, onClose, children, wide = false }: { open: boolean; title: string; description: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => {

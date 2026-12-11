@@ -4,8 +4,12 @@ import { useMemo, useState } from "react"
 import { ArrowDownUp, ArrowRight, Check, ClipboardList, FileText, History, MoreHorizontal, Pill, Plus, ScanLine, Search, ShieldAlert, Sparkles } from "lucide-react"
 import type { AppData, Medicine, MedicineStatus } from "@/lib/mediguard-data"
 import { DemoNotice, EmptyState, Panel, SectionTitle, StatusPill } from "./common"
+import type { SafetySimulation } from "@/hooks/use-safety-simulation"
+import { DispensingVerification } from "./dispensing-verification"
 
 interface MedicinesProps {
+  initialVerification?: boolean
+  simulation: SafetySimulation
   data: AppData
   searchQuery: string
   onSearchChange: (value: string) => void
@@ -16,12 +20,13 @@ interface MedicinesProps {
   notify: (message: string) => void
 }
 
-type TabKey = "current" | "prescriptions" | "history" | "compare"
+type TabKey = "current" | "prescriptions" | "history" | "compare" | "verification"
 const tabs: { key: TabKey; label: string; icon: typeof Pill }[] = [
   { key: "current", label: "Current medicines", icon: Pill },
   { key: "prescriptions", label: "Prescriptions", icon: FileText },
   { key: "history", label: "History", icon: History },
   { key: "compare", label: "Compare", icon: ArrowDownUp },
+  { key: "verification", label: "Dispensing verification", icon: ClipboardList },
 ]
 
 function MedicineCard({ medicine, onEdit, onArchive, onSource }: { medicine: Medicine; onEdit: () => void; onArchive: () => void; onSource: () => void }) {
@@ -65,8 +70,8 @@ function ComparePanel({ data, notify }: { data: AppData; notify: (message: strin
   )
 }
 
-export function MedicinesScreen({ data, searchQuery, onSearchChange, onAdd, onEdit, onArchive, onScan, notify }: MedicinesProps) {
-  const [tab, setTab] = useState<TabKey>("current")
+export function MedicinesScreen({ initialVerification = false, simulation, data, searchQuery, onSearchChange, onAdd, onEdit, onArchive, onScan, notify }: MedicinesProps) {
+  const [tab, setTab] = useState<TabKey>(initialVerification ? "verification" : "current")
   const [sortByName, setSortByName] = useState(false)
   const medicines = useMemo(() => data.medicines.filter((medicine) => `${medicine.name} ${medicine.ingredient} ${medicine.strength}`.toLowerCase().includes(searchQuery.toLowerCase())).sort((a, b) => sortByName ? a.name.localeCompare(b.name) : a.time.localeCompare(b.time)), [data.medicines, searchQuery, sortByName])
   const current = medicines.filter((medicine) => medicine.status !== "Completed")
@@ -84,6 +89,7 @@ export function MedicinesScreen({ data, searchQuery, onSearchChange, onAdd, onEd
       {tab === "prescriptions" ? <PrescriptionPanel data={data} onScan={onScan} notify={notify} /> : null}
       {tab === "history" ? <Panel><SectionTitle title="Medication history" caption="Completed records stay here for reference." />{history.length ? <div className="history-list">{history.map((medicine) => <div key={medicine.id} className="history-row"><div className="medicine-symbol"><Pill aria-hidden="true" /></div><div><strong>{medicine.name}</strong><span>{medicine.strength} · {medicine.frequency}</span></div><span className="history-date">Started {medicine.startDate}</span><StatusPill>{medicine.status}</StatusPill></div>)}</div> : <EmptyState title="Your history is clear" description="When a medicine is completed, it will remain here for future reference." />}</Panel> : null}
       {tab === "compare" ? <ComparePanel data={data} notify={notify} /> : null}
+      {tab === "verification" ? <DispensingVerification simulation={simulation} /> : null}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 export type MedicineStatus = "Active" | "Paused" | "Completed"
 export type DoseStatus = "Upcoming" | "Taken" | "Snoozed" | "Unconfirmed"
-export type PageKey = "home" | "medicines" | "safety" | "schedule" | "care" | "profile" | "sideEffects" | "refills" | "reports" | "settings"
+export type PageKey = "home" | "medicines" | "safety" | "schedule" | "care" | "smartBottle" | "profile" | "sideEffects" | "refills" | "reports" | "settings"
 
 export interface Medicine {
   id: string

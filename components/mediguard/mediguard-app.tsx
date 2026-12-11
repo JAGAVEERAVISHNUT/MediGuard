@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Activity, Bell, CalendarClock, Check, ChevronDown, CircleHelp, FileText, HeartPulse, Home, Menu, MessageCircle, Pill, Plus, Search, Settings, ShieldCheck, Stethoscope, UsersRound, X } from "lucide-react"
+import { Activity, Bell, CalendarClock, Check, ChevronDown, CircleHelp, FileText, HeartPulse, Home, Menu, MessageCircle, Pill, Plus, Radio, Search, Settings, ShieldCheck, Stethoscope, UsersRound, X } from "lucide-react"
+import { useSafetySimulation } from "@/hooks/use-safety-simulation"
+import { SmartBottleScreen } from "./smart-bottle"
 import { useMediGuardData } from "@/hooks/use-mediguard-data"
 import { makeId, seedData, type AppData, type DoseStatus, type Medicine, type PageKey, type SideEffectReport } from "@/lib/mediguard-data"
 import { DashboardScreen } from "./dashboard"
@@ -18,6 +20,7 @@ const navItems: { key: PageKey; label: string; icon: typeof Home }[] = [
   { key: "safety", label: "Safety center", icon: ShieldCheck },
   { key: "schedule", label: "Schedule & reminders", icon: CalendarClock },
   { key: "care", label: "Care circle", icon: UsersRound },
+  { key: "smartBottle", label: "SmartBottle", icon: Radio },
 ]
 const utilityItems: { key: PageKey; label: string; icon: typeof Home }[] = [
   { key: "profile", label: "My profile", icon: HeartPulse },
@@ -60,7 +63,9 @@ function playTone(style: AppData["soundStyle"]) {
 
 export function MediGuardApp() {
   const { data, setData, ready } = useMediGuardData()
+  const simulation = useSafetySimulation()
   const [page, setPage] = useState<PageKey>("home")
+  const [openVerification, setOpenVerification] = useState(false)
   const [modal, setModal] = useState<ModalKey>(null)
   const [editingMedicine, setEditingMedicine] = useState<Medicine | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
@@ -75,7 +80,7 @@ export function MediGuardApp() {
     if (toastTimer.current) window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setToast(""), 3600)
   }
-  const go = (nextPage: PageKey) => { setPage(nextPage); setProfileMenuOpen(false); setMobileNavOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }) }
+  const go = (nextPage: PageKey) => { if (nextPage !== "medicines") setOpenVerification(false); setPage(nextPage); setProfileMenuOpen(false); setMobileNavOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }) }
   const updateData = (updater: (current: AppData) => AppData) => setData((current) => updater(current))
   const addAudit = (current: AppData, label: string): AppData["audit"] => [{ id: makeId(), label, date: new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date()) }, ...current.audit].slice(0, 30)
 
@@ -160,11 +165,14 @@ export function MediGuardApp() {
           {profileMenuOpen ? <div className="profile-menu" role="menu" aria-label="Profile shortcuts"><div className="profile-menu-head"><span className="profile-avatar">{initials}</span><span><strong>{data.profile.firstName} {data.profile.lastName}</strong><small>Patient · Demo account</small></span></div>{utilityItems.map(({ key, label, icon: Icon }) => <button role="menuitem" key={key} type="button" onClick={() => go(key)}><Icon aria-hidden="true" />{label}</button>)}</div> : null}
         </header>
         <main className="main-content" onClick={() => profileMenuOpen && setProfileMenuOpen(false)}>
-          {page === "home" ? <DashboardScreen data={data} onDose={setDose} onNavigate={(next) => go(next)} onOpenAdd={() => { setEditingMedicine(null); setModal("medicine") }} onOpenScan={() => setModal("scan")} /> : null}
-          {page === "medicines" ? <MedicinesScreen data={data} searchQuery={searchQuery} onSearchChange={setSearchQuery} onAdd={() => { setEditingMedicine(null); setModal("medicine") }} onEdit={(medicine) => { setEditingMedicine(medicine); setModal("medicine") }} onArchive={archiveMedicine} onScan={() => setModal("scan")} notify={notify} /> : null}
+          {page === "home" ? <><div className="simulation-shortcuts"><button type="button" onClick={() => go("smartBottle")}><Radio aria-hidden="true" /><span><strong>SmartBottle</strong><small>{simulation.bottle.refillPending ? "Recalibration needed" : "Simulated bottle · " + simulation.bottle.id}</small></span></button><button type="button" onClick={() => { setOpenVerification(true); go("medicines") }}><Pill aria-hidden="true" /><span><strong>Dispensing verification</strong><small>{simulation.review}</small></span></button></div><DashboardScreen data={data} onDose={setDose} onNavigate={(next) => go(next)} onOpenAdd={() => { setEditingMedicine(null); setModal("medicine") }} onOpenScan={() => setModal("scan")} /></> : null}
+          {page === "safety" && (simulation.events.some((event) => event.type !== "Expected removal") || new Set(simulation.doseLogs.map((entry) => entry.product)).size > 1) ? <div className="simulation-alert" role="status"><ShieldCheck aria-hidden="true" /><span><strong>Simulation alerts</strong><br />{simulation.events.filter((event) => event.type !== "Expected removal").length} unexpected or uncertain bottle events · {new Set(simulation.doseLogs.map((entry) => entry.product)).size > 1 ? "potential duplicate example ingredient" : "no duplicate example products"}. No clinical evaluation or message was sent.</span><button type="button" className="button button-quiet" onClick={() => go("smartBottle")}>View bottle</button></div> : null}
+          {page === "schedule" && simulation.review === "Simulated approval" && simulation.comparison.tablets ? <div className="simulation-alert"><CalendarClock aria-hidden="true" /><span><strong>Simulated schedule preview only</strong><br />{simulation.comparison.tablets} × {simulation.dispensed.strengthMg} mg (= {simulation.prescribed.doseMg} mg prescribed dose). No real schedule is activated.</span></div> : null}
+          {page === "medicines" ? <MedicinesScreen initialVerification={openVerification} simulation={simulation} data={data} searchQuery={searchQuery} onSearchChange={setSearchQuery} onAdd={() => { setEditingMedicine(null); setModal("medicine") }} onEdit={(medicine) => { setEditingMedicine(medicine); setModal("medicine") }} onArchive={archiveMedicine} onScan={() => setModal("scan")} notify={notify} /> : null}
           {page === "safety" ? <SafetyScreen data={data} onNavigate={(next) => go(next)} onReview={() => updateData((current) => ({ ...current, lastSafetyReview: new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date()), audit: addAudit(current, "Synthetic safety review acknowledged") }))} /> : null}
           {page === "schedule" ? <ScheduleScreen data={data} onDose={setDose} notificationsEnabled={data.notificationsEnabled} soundEnabled={data.soundEnabled} soundStyle={data.soundStyle} onNotificationToggle={toggleNotifications} onSoundToggle={toggleSound} onSoundStyleChange={updateSoundStyle} onSoundTest={testSound} notify={notify} /> : null}
           {page === "care" ? <CareCircleScreen data={data} onUpdate={updateCaregiver} notify={notify} /> : null}
+          {page === "smartBottle" ? <SmartBottleScreen simulation={simulation} /> : null}
           {page === "profile" ? <ProfileScreen data={data} onUpdate={updateProfile} notify={notify} /> : null}
           {page === "sideEffects" ? <SideEffectsScreen data={data} onAdd={() => setModal("symptom")} notify={notify} /> : null}
           {page === "refills" ? <RefillsScreen data={data} onStock={updateStock} notify={notify} /> : null}

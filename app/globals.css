@@ -4,6 +4,44 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.feature-tabs { display:flex; flex-wrap:wrap; gap:8px; }
+.feature-tab { display:flex; align-items:center; gap:7px; padding:10px 13px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--foreground); cursor:pointer; }
+.feature-tab.selected { background:var(--secondary); color:var(--secondary-foreground); border-color:var(--primary); font-weight:700; }
+.bottle-layout, .verification-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.bottle-header, .feature-result-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.bottle-header h2, .feature-result-heading h2, .verification-intro h2 { margin:4px 0; font-size:20px; }
+.bottle-header p, .feature-result p, .verification-intro p { color:var(--muted-foreground); }
+.bottle-illustration { display:flex; flex-direction:column; align-items:center; padding:24px 0 16px; }
+.bottle-cap { width:126px; height:30px; border-radius:9px 9px 4px 4px; background:var(--foreground); }
+.bottle-body { display:flex; width:150px; min-height:170px; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:18px 10px; border:5px solid var(--secondary); border-radius:14px 14px 28px 28px; background:var(--card); box-shadow:0 10px 30px color-mix(in srgb,var(--primary) 12%,transparent); }
+.bottle-led { display:flex; width:100%; flex-direction:column; align-items:center; gap:4px; padding:12px 4px; border-radius:8px; background:var(--primary); color:var(--primary-foreground); text-align:center; }
+.bottle-led span, .bottle-led small, .bottle-brand { font-size:10px; font-weight:700; letter-spacing:.04em; }
+.bottle-led strong { font-size:18px; }
+.bottle-brand { color:var(--primary); text-align:center; }
+.sensor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:18px 0; }
+.sensor-grid > div, .calibration-result, .ingredient-total { display:flex; min-width:0; flex-direction:column; gap:5px; padding:12px; border-radius:10px; background:var(--muted); color:var(--foreground); }
+.sensor-grid span, .calibration-result span, .ingredient-total span { color:var(--muted-foreground); font-size:14px; }
+.sensor-grid strong, .calibration-result strong { font-size:17px; }
+.sensor-select { margin:16px 0; }
+.feature-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.feature-actions .button { white-space:normal; }
+.feature-warning, .simulation-alert { display:flex; align-items:flex-start; gap:9px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--secondary); color:var(--secondary-foreground); }
+.feature-history { display:flex; flex-direction:column; gap:12px; }
+.feature-history article { padding:13px; border:1px solid var(--border); border-radius:10px; }
+.feature-history p { margin:5px 0; color:var(--muted-foreground); overflow-wrap:anywhere; }
+.calibration-result, .ingredient-total { margin:16px 0; }
+.ingredient-total strong { color:var(--primary); font-size:25px; }
+.ingredient-entry { padding:8px 0; border-bottom:1px solid var(--border); }
+.conversion-value { color:var(--primary) !important; font-size:20px; font-weight:700; }
+.simulation-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+.simulation-shortcuts button { display:flex; align-items:center; gap:10px; min-width:0; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--foreground); cursor:pointer; text-align:left; }
+.simulation-shortcuts button > svg { color:var(--primary); }
+.simulation-shortcuts button span { display:flex; min-width:0; flex-direction:column; }
+.simulation-shortcuts small { color:var(--muted-foreground); overflow-wrap:anywhere; }
+.simulation-alert { margin-bottom:16px; flex-wrap:wrap; }
+@media (max-width:700px) { .bottle-layout, .verification-grid, .simulation-shortcuts { grid-template-columns:1fr; } .bottle-header, .feature-result-heading { flex-wrap:wrap; } .feature-tab { flex:1 1 42%; justify-content:center; } }
+
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

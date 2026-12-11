@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { ArrowRight, BellRing, CalendarClock, Check, ChevronRight, CircleAlert, ClipboardPlus, HeartPulse, Pill, ScanLine, ShieldCheck, UsersRound } from "lucide-react"
 import type { AppData, DoseStatus } from "@/lib/mediguard-data"
@@ -21,11 +22,26 @@ const statTiles = [
   { label: "Weekly adherence", icon: HeartPulse, tone: "teal" },
 ]
 
-function todayLabel() {
-  return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(new Date())
+function greetingForHour(hour: number) {
+  if (hour < 12) return "Good morning"
+  if (hour < 17) return "Good afternoon"
+  return "Good evening"
 }
 
 export function DashboardScreen({ data, onDose, onNavigate, onOpenAdd, onOpenScan }: DashboardProps) {
+  const [now, setNow] = useState<Date | null>(null)
+
+  useEffect(() => {
+    const updateClock = () => setNow(new Date())
+    updateClock()
+    const interval = window.setInterval(updateClock, 60_000)
+    document.addEventListener("visibilitychange", updateClock)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener("visibilitychange", updateClock)
+    }
+  }, [])
+
   const activeMedicines = data.medicines.filter((medicine) => medicine.status === "Active")
   const taken = data.doses.filter((dose) => dose.status === "Taken").length
   const remaining = data.doses.filter((dose) => dose.status === "Upcoming" || dose.status === "Unconfirmed").length
@@ -45,8 +61,8 @@ export function DashboardScreen({ data, onDose, onNavigate, onOpenAdd, onOpenSca
       <DemoNotice />
       <section className="welcome-card">
         <div className="welcome-copy">
-          <span className="eyebrow">{todayLabel()}</span>
-          <h1 className="font-serif">Good morning, Alex.</h1>
+          <span className="eyebrow">{now ? new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(now) : "\u00a0"}</span>
+          <h1 className="font-serif">{now ? greetingForHour(now.getHours()) : "Hello"}, Alex.</h1>
           <p>A little clarity goes a long way. Here&apos;s your medication day, at a glance.</p>
           <div className="welcome-actions">
             <button className="button button-light" type="button" onClick={onOpenScan}><ScanLine aria-hidden="true" />Scan prescription</button>

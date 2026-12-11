@@ -203,7 +203,7 @@ export function MediGuardApp() {
       <button className="assistant-fab" type="button" onClick={() => setModal("assistant")} aria-label="Ask the MediGuard demo assistant"><MessageCircle aria-hidden="true" /><span>Ask MediGuard</span></button>
       {toast ? <div className="toast-message" role="status" aria-live="polite"><Check aria-hidden="true" />{toast}</div> : null}
       {pendingDose && pendingMedicine && <VideoPreview medicine={pendingMedicine.name} time={pendingDose.time} onClose={() => setPendingDoseId(null)} onConfirm={confirmDose} />}
-      <MedicineDialog open={modal === "medicine"} medicine={editingMedicine} onClose={() => { setModal(null); setEditingMedicine(null) }} onSave={saveMedicine} />
+      <MedicineDialog key={editingMedicine?.id ?? "new"} open={modal === "medicine"} medicine={editingMedicine} onClose={() => { setModal(null); setEditingMedicine(null) }} onSave={saveMedicine} />
       <ScanDialog open={modal === "scan"} onClose={() => setModal(null)} onAdd={addScannedSample} />
       <MedicineIdentification open={modal === "identify"} onClose={() => setModal(null)} />
       <SymptomDialog open={modal === "symptom"} medicines={data.medicines} onClose={() => setModal(null)} onSave={addSymptom} />
